@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Visitantes</title>
+
+    <link rel="stylesheet"
+    href="style2.css">
+
+</head>
+<body>
+    <nav class="menu-paginas">
+    <a href="index.html" class="btn-menu ativo">Reserva de Salas</a>
+    <a href="reembolso.clientes.html" class="btn-menu">Reembolso</a>
+    <a href="help_desk.html" class="btn-menu">Help Desk</a>
+    <a href="formulario.html" class="btn-menu">
+        Formulário
+    </a>
+</nav>
+    
+    <form id ="formVisitante">
+        <label>Nome:</label>
+        <input type="text" id="nome">
+
+        <label>CPF:</label>
+        <input type="text" id="cpf">
+
+        <label>Empresa:</label>
+        <input type="text" id="empresa">
+
+        <label>Horario de Entrada:</label>
+        <input type="time" id="entrada">
+
+        <label>Horario de Saida:</label>
+        <input type="time" id="saida">
+
+        <button type="submit">Cadastrar Visitante</button>
+
+    </form>
+
+    <table>
+<thead>
+<tr>
+
+        <th>Nome</th>
+        <th>CPF</th>
+        <th>Empresa</th>
+        <th>Entrada</th>
+        <th>Saida</th>
+
+</tr>
+</thead>
+
+    <tbody id="listaVisitantes">
+    </tbody>
+
+
+    </table>
+
+<script src="script2.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reserva de Salas</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1e3a8a;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #1e3a8a;
+        }
+
+        /* MENU DE NAVEGAÇÃO */
+        .menu-navegacao {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .botao-menu {
+            background: #2563eb;
+            color: white;
+            padding: 13px 25px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .botao-menu:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .botao-menu.ativo {
+            background: #16a34a;
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        /* AVISO */
+        .aviso-regra {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 5px solid #f59e0b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        /* FORMULÁRIO */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button[type="submit"]:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-excluir {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-excluir:hover {
+            background: #b91c1c;
+        }
+
+        /* MENSAGENS */
+        #mensagem {
+            display: none;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-weight: bold;
+        }
+
+        .sucesso {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .erro {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* TABELA */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .menu-navegacao {
+                gap: 8px;
+            }
+
+            .botao-menu {
+                padding: 11px 14px;
+                font-size: 13px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- MENU DE NAVEGAÇÃO -->
+    <nav class="menu-navegacao">
+        <a href="index.html" class="botao-menu ativo">Reserva de Salas</a>
+        <a href="reembolso.clientes.html" class="botao-menu">Reembolso</a>
+        <a href="help_desk.html" class="botao-menu">Help Desk</a>
+        <a href="formulario.html" class="botao-menu">Formulário</a>
+    </nav>
+
+    <h1>Reserva de Salas</h1>
+
+    <!-- NOVA RESERVA -->
+    <div class="card">
+        <h2>Nova Reserva</h2>
+
+        <div class="aviso-regra">
+            <strong>Atenção:</strong> O tempo máximo permitido para cada reserva é de <strong>2 horas</strong>.
+        </div>
+
+        <div id="mensagem"></div>
+
+        <form id="formReserva">
+            <div class="form-group">
+                <label for="nome_usuario">Seu Nome:</label>
+                <input type="text" id="nome_usuario" required placeholder="Ex: João Silva">
+            </div>
+
+            <div class="form-group">
+                <label for="nome_sala">Sala:</label>
+                <select id="nome_sala" required>
+                    <option value="">Selecione uma sala</option>
+                    <option value="Sala 101">Sala 101</option>
+                    <option value="Sala 102">Sala 102</option>
+                    <option value="Laboratório 01">Laboratório 01</option>
+                    <option value="Sala de Reunião A">Sala de Reunião A</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data">Data:</label>
+                <input type="date" id="data" required>
+            </div>
+
+            <div class="form-group">
+                <label for="hora_inicio">Horário Início:</label>
+                <input type="time" id="hora_inicio" required>
+            </div>
+
+            <div class="form-group">
+                <label for="hora_fim">Horário Fim:</label>
+                <input type="time" id="hora_fim" required>
+            </div>
+
+            <button type="submit">Reservar Sala</button>
+        </form>
+    </div>
+
+    <!-- RESERVAS CONFIRMADAS -->
+    <div class="card">
+        <h2>Reservas Confirmadas</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuário</th>
+                        <th>Sala</th>
+                        <th>Data</th>
+                        <th>Início</th>
+                        <th>Fim</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaReservas"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const API_URL = 'http://localhost:3000';
+    const STORAGE_KEY = 'reservas_salas_local';
+
+    const form = document.getElementById('formReserva');
+    const divMensagem = document.getElementById('mensagem');
+    const tabela = document.getElementById('tabelaReservas');
+
+    function mostrarMensagem(texto, tipo) {
+        divMensagem.innerText = texto;
+        divMensagem.className = tipo;
+        divMensagem.style.display = 'block';
+
+        setTimeout(() => {
+            divMensagem.style.display = 'none';
+        }, 4000);
+    }
+
+    function obterReservasLocais() {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    }
+
+    function salvarReservasLocais(lista) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    function renderizarTabela(reservas, modoLocal = false) {
+        if (!reservas || reservas.length === 0) {
+            tabela.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        ${modoLocal ? 'Nenhuma reserva cadastrada (modo local).' : 'Nenhuma reserva cadastrada.'}
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        let htmlLinhas = '';
+        reservas.forEach((r, index) => {
+            htmlLinhas += `
+                <tr>
+                    <td>${r.nome_usuario}</td>
+                    <td>${r.nome_sala}</td>
+                    <td>${r.data}</td>
+                    <td>${r.hora_inicio}</td>
+                    <td>${r.hora_fim}</td>
+                    <td>
+                        <button type="button" class="btn-excluir" onclick="removerReserva(${index}, ${modoLocal})">
+                            Cancelar
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tabela.innerHTML = htmlLinhas;
+    }
+
+    async function removerReserva(index, modoLocal) {
+        if (modoLocal) {
+            const lista = obterReservasLocais();
+            lista.splice(index, 1);
+            salvarReservasLocais(lista);
+            renderizarTabela(lista, true);
+            mostrarMensagem('Reserva removida localmente.', 'sucesso');
+            return;
+        }
+
+        const lista = obterReservasLocais();
+        lista.splice(index, 1);
+        salvarReservasLocais(lista);
+        carregarReservas();
+    }
+
+    async function carregarReservas() {
+        try {
+            const resposta = await fetch(`${API_URL}/reservas`);
+            if (!resposta.ok) throw new Error('Resposta inválida do servidor');
+
+            const reservas = await resposta.json();
+            renderizarTabela(reservas, false);
+        } catch (erro) {
+            const reservasLocais = obterReservasLocais();
+            renderizarTabela(reservasLocais, true);
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const horaInicio = document.getElementById('hora_inicio').value;
+        const horaFim = document.getElementById('hora_fim').value;
+
+        const [hInicio, mInicio] = horaInicio.split(':').map(Number);
+        const [hFim, mFim] = horaFim.split(':').map(Number);
+
+        const minutosInicio = hInicio * 60 + mInicio;
+        const minutosFim = hFim * 60 + mFim;
+        const duracaoMinutos = minutosFim - minutosInicio;
+
+        if (duracaoMinutos <= 0) {
+            mostrarMensagem('O horário de término deve ser posterior ao horário de início!', 'erro');
+            return;
+        }
+
+        if (duracaoMinutos > 120) {
+            mostrarMensagem('Sua reserva excede o limite máximo permitido de 2 horas!', 'erro');
+            return;
+        }
+
+        const dados = {
+            nome_usuario: document.getElementById('nome_usuario').value.trim(),
+            nome_sala: document.getElementById('nome_sala').value,
+            data: document.getElementById('data').value,
+            hora_inicio: horaInicio,
+            hora_fim: horaFim
+        };
+
+        try {
+            const resposta = await fetch(`${API_URL}/reservar`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+
+            const resultado = await resposta.json();
+
+            if (resposta.ok) {
+                mostrarMensagem(resultado.mensagem || 'Reserva efetuada com sucesso!', 'sucesso');
+                form.reset();
+                carregarReservas();
+            } else {
+                mostrarMensagem(resultado.mensagem || 'Erro ao efetuar reserva.', 'erro');
+            }
+        } catch (erro) {
+            const listaLocal = obterReservasLocais();
+            listaLocal.push(dados);
+            salvarReservasLocais(listaLocal);
+            mostrarMensagem('Servidor offline: reserva salva localmente no navegador.', 'sucesso');
+            form.reset();
+            renderizarTabela(listaLocal, true);
+        }
+    });
+
+    carregarReservas();
+</script>
+
+</body>
+</html>

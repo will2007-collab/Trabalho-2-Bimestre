@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de gestão de despesas e reembolsos de funcionários">
+  <title>Reembolso Fácil | Gestão de Despesas</title>
+  <link rel="stylesheet" href="reembolso.css">
+</head>
+<!-- MENU DE NAVEGAÇÃO -->
+    <nav class="menu-navegacao">
+        <a href="index.html" class="botao-menu ativo">
+            Reserva de Salas
+        </a>
+        <a href="reembolso.clientes.html" class="botao-menu">
+            Reembolso
+        </a>
+        <a href="help_desk.html" class="botao-menu">
+            Help Desk
+        </a>
+        <a href="formulario.html" class="botao-menu">
+          Formulário
+        </a>
+    </nav>
+
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">💳</div>
+        <div>
+          <h1>Reembolso Fácil</h1>
+          <p>Controle de despesas e reembolsos de funcionários</p>
+        </div>
+      </div>
+      <div class="user-area">
+        <div>
+          <strong>Área Administrativa</strong><br>
+          <span style="opacity:.75">Gestão de despesas</span>
+        </div>
+        <div class="avatar">AD</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Painel de Gestão</h2>
+      <p>Acompanhe solicitações, despesas e aprovações em um único lugar.</p>
+    </section>
+
+    <section class="stats" aria-label="Resumo financeiro">
+      <div class="stat">
+        <div class="stat-label">TOTAL SOLICITADO</div>
+        <div class="stat-value" id="stat-total">R$ 0,00</div>
+        <div class="stat-note">Todas as solicitações</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">PENDENTE</div>
+        <div class="stat-value" id="stat-pendente">R$ 0,00</div>
+        <div class="stat-note" id="count-pendente">0 solicitação(ões)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">APROVADO</div>
+        <div class="stat-value" id="stat-aprovado">R$ 0,00</div>
+        <div class="stat-note" id="count-aprovado">0 solicitação(ões)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">REEMBOLSADO</div>
+        <div class="stat-value" id="stat-reembolsado">R$ 0,00</div>
+        <div class="stat-note" id="count-reembolsado">0 solicitação(ões)</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <div class="card-header">
+          <h3>➕ Nova solicitação de reembolso</h3>
+          <p>Cadastre uma viagem, atividade ou período de trabalho e inclua todos os comprovantes relacionados.</p>
+        </div>
+
+        <div class="card-body">
+          <form id="form-reembolso">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="funcionario">Funcionário *</label>
+                <input id="funcionario" required maxlength="80" placeholder="Ex.: Maria Silva">
+              </div>
+
+              <div class="form-group">
+                <label for="tituloRelatorio">Título da solicitação *</label>
+                <input id="tituloRelatorio" required maxlength="100" placeholder="Ex.: Visita ao cliente">
+              </div>
+
+              <div class="form-group full">
+                <label for="dadosPagamento">Dados para reembolso *</label>
+                <textarea id="dadosPagamento" required maxlength="250" placeholder="Ex.: Chave PIX ou informações bancárias"></textarea>
+              </div>
+            </div>
+
+            <div class="items-box">
+              <div class="items-title">
+                <strong>📎 Despesas e comprovantes</strong>
+                <span>Adicione uma ou mais despesas</span>
+              </div>
+              <div id="lista-itens-form"></div>
+              <button type="button" class="btn add-item" id="btn-add-item">+ Adicionar despesa</button>
+            </div>
+
+            <div class="form-footer">
+              <button type="reset" class="btn btn-secondary">Limpar</button>
+              <button type="submit" class="btn btn-primary">Enviar solicitação</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3>📊 Painel de análise</h3>
+          <p>Gerencie o limite de aprovação e acompanhe as solicitações cadastradas.</p>
+        </div>
+
+        <div class="card-body">
+          <div class="limit-box">
+            <div>
+              <strong>⚙️ Limite para aprovação especial</strong>
+              <small>Valores acima do limite ficam marcados para análise da gerência.</small>
+            </div>
+            <input class="limit-input" type="text" inputmode="decimal" id="tetoLimite" aria-label="Limite de reembolso">
+          </div>
+
+          <div class="summary">
+            <span>VALOR TOTAL DAS SOLICITAÇÕES</span>
+            <strong id="total-solicitado">R$ 0,00</strong>
+          </div>
+
+          <div class="toolbar">
+            <div>
+              <strong style="font-size:.86rem">Solicitações</strong>
+              <div style="font-size:.7rem;color:#64748b;margin-top:3px" id="resultado-filtro">Exibindo todas</div>
+            </div>
+            <div class="filters">
+              <select id="filtro-status" aria-label="Filtrar por status">
+                <option value="Todos">Todos os status</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Aprovação Pendente (Gerência)">Aprovação da gerência</option>
+                <option value="Aprovado">Aprovado</option>
+                <option value="Recusado">Recusado</option>
+                <option value="Reembolsado">Reembolsado</option>
+              </select>
+              <select id="filtro-categoria" aria-label="Filtrar por categoria">
+                <option value="Todas">Todas as categorias</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Solicitação</th>
+                  <th>Funcionário</th>
+                  <th>Despesas</th>
+                  <th>Total</th>
+                  <th>Reembolso</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="lista-despesas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      Projeto acadêmico • Sistema de Controle de Despesas e Reembolsos
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="reembolso.js" defer></script>
+</body>
+</html>
